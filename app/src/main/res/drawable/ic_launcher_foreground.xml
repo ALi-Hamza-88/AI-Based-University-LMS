@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Graduation Cap Top Diamond -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24 L84,38 L54,52 L24,38 Z" />
+
+    <!-- Cap Base / Band -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M34,44 L34,56 C34,62 74,62 74,56 L74,44 L54,52 Z" />
+
+    <!-- Cap Tassel -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M78,41 L82,56 A2,2 0 0 1 78,58 A2,2 0 0 1 74,56 Z" />
+
+    <!-- Open Book Pages (LMS emblem) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,68 C42,65 52,69 54,72 C56,69 66,65 78,68 L78,84 C66,81 56,85 54,88 C52,85 42,81 30,84 Z" />
+
+    <!-- AI Sparkle Star -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,12 L56,18 L62,20 L56,22 L54,28 L52,22 L46,20 L52,18 Z" />
+
+</vector>
