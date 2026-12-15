@@ -4,13 +4,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/bg_main">
+    android:background="@color/bg_main"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingTop="56dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
 
         <!-- Header Card -->
         <com.google.android.material.card.MaterialCardView
@@ -152,6 +156,7 @@
                         android:textStyle="bold"
                         android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tvSubCourses"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="View Enrolled"
@@ -187,6 +192,7 @@
                         android:textStyle="bold"
                         android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tvSubTimetable"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Fall 2026 Schedule"
@@ -222,6 +228,7 @@
                         android:textStyle="bold"
                         android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tvSubAssignments"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Deadlines &amp; Submissions"
@@ -258,6 +265,7 @@
                         android:textStyle="bold"
                         android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tvSubAttendance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Monitor Records"
@@ -293,6 +301,7 @@
                         android:textStyle="bold"
                         android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tvSubExams"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Schedules &amp; Venues"
@@ -410,6 +419,101 @@
             </com.google.android.material.card.MaterialCardView>
 
         </GridLayout>
+
+        <!-- Bottom Navigation Bar for Quick Access -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@color/card_surface">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:id="@+id/navHome"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Home"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navCourses"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Courses"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navChat"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AI Chat"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navAlerts"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Alerts"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navProfile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Profile"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </ScrollView>

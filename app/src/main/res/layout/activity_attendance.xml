@@ -3,16 +3,30 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="#F5F5F5">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="56dp"
+    android:paddingBottom="16dp"
+    android:background="@color/bg_main">
 
     <TextView
+        android:id="@+id/tvAttendanceTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Attendance Records"
         android:textSize="22sp"
         android:textStyle="bold"
-        android:layout_marginBottom="12dp" />
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:id="@+id/tvAttendanceSubTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Subject-wise Attendance Overview"
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="16dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewAttendance"

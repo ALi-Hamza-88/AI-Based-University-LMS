@@ -1,12 +1,14 @@
 package com.example.project;
 
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
@@ -17,12 +19,18 @@ public class CoursesActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private CourseAdapter adapter;
     private List<Course> courseList;
+    private TextView tvTitle, tvSubTitle;
     private FirebaseFirestore db;
+    private FirebaseAuth mAuth;
+    private String userRole = "Student";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_courses);
+
+        tvTitle = findViewById(R.id.tvCoursesTitle);
+        tvSubTitle = findViewById(R.id.tvCoursesSubTitle);
 
         recyclerView = findViewById(R.id.recyclerViewCourses);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -31,6 +39,40 @@ public class CoursesActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         db = FirebaseFirestore.getInstance();
+        mAuth = FirebaseAuth.getInstance();
+
+        checkRoleAndLoad();
+    }
+
+    private void checkRoleAndLoad() {
+        if (mAuth.getCurrentUser() != null) {
+            db.collection("users").document(mAuth.getCurrentUser().getUid()).get()
+                    .addOnSuccessListener(doc -> {
+                        if (doc.exists()) {
+                            StudentProfile profile = doc.toObject(StudentProfile.class);
+                            if (profile != null) {
+                                userRole = profile.getRole();
+                            }
+                        }
+                        updateRoleHeaderAndLoadData();
+                    })
+                    .addOnFailureListener(e -> updateRoleHeaderAndLoadData());
+        } else {
+            updateRoleHeaderAndLoadData();
+        }
+    }
+
+    private void updateRoleHeaderAndLoadData() {
+        if ("Admin/HoD".equalsIgnoreCase(userRole) || "Admin".equalsIgnoreCase(userRole)) {
+            tvTitle.setText("Course Catalog & Curriculum");
+            tvSubTitle.setText("Manage Departmental Offerings, Course Codes & Faculty Assignments");
+        } else if ("Teacher".equalsIgnoreCase(userRole)) {
+            tvTitle.setText("My Assigned Teaching Classes");
+            tvSubTitle.setText("Subjects & Classes Assigned for Fall 2026");
+        } else {
+            tvTitle.setText("My Enrolled Courses");
+            tvSubTitle.setText("Your Enrolled Subjects & Class Schedules");
+        }
         loadCourses();
     }
 

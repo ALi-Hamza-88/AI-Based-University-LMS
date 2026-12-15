@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/etTtDay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Day (e.g. Monday)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etTtPeriod"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Period &amp; Time (e.g. Period 1: 09:15--10:05)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etTtCourse"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Course Name (e.g. Operating Systems)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etTtSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Section (e.g. BSCS V-A)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etTtRoom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Room / Classroom (e.g. AC Block-II R# 4)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
+        android:layout_marginBottom="12dp" />
+
+    <EditText
+        android:id="@+id/etTtInstructor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Instructor (e.g. Prof. UZH)"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint" />
+
+</LinearLayout>

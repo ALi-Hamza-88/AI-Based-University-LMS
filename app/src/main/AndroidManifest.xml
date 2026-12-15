@@ -16,21 +16,22 @@
         android:theme="@style/Theme.Project">
 
         <activity
-            android:name=".LoginActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".SplashActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <activity android:name=".WelcomeActivity" android:exported="false" />
+        <activity android:name=".LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".RegisterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ForgotPasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".DashboardActivity" android:exported="false" />
         <activity android:name=".CoursesActivity" android:exported="false" />
         <activity android:name=".AssignmentsActivity" android:exported="false" />
-        <activity android:name=".AssignmentDetailActivity" android:exported="false" />
+        <activity android:name=".AssignmentDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AttendanceActivity" android:exported="false" />
         <activity android:name=".ExamsActivity" android:exported="false" />
         <activity android:name=".TimetableActivity" android:exported="false" />
@@ -38,7 +39,12 @@
         <activity android:name=".NotificationsActivity" android:exported="false" />
         <activity android:name=".ChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ConversationsActivity" android:exported="false" />
-        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".ProfileActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".TeacherAssignmentsActivity" android:exported="false" />
+        <activity android:name=".TeacherAttendanceActivity" android:exported="false" />
+        <activity android:name=".TeacherSubmissionsActivity" android:exported="false" />
+        <activity android:name=".AdminTeachersActivity" android:exported="false" />
 
     </application>
 

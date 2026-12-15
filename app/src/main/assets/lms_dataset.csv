@@ -1,0 +1,181 @@
+role,question,intent
+STUDENT,Display my assignment list,VIEW_ASSIGNMENTS
+STUDENT,Check my grades,VIEW_RESULTS
+ADMIN,How many students are enrolled?,MANAGE_STUDENTS
+TEACHER,Which students are in my class?,VIEW_MY_STUDENTS
+ADMIN,Display teacher information,MANAGE_TEACHERS
+STUDENT,Which assignments are incomplete?,VIEW_ASSIGNMENTS
+STUDENT,When will my exams start?,VIEW_EXAMS
+TEACHER,I want to see my teaching schedule,VIEW_MY_CLASSES
+TEACHER,Show marks of my students,VIEW_CLASS_RESULTS
+TEACHER,Display class grades,VIEW_CLASS_RESULTS
+TEACHER,Check student submissions,VIEW_SUBMISSIONS
+ADMIN,Open student management,MANAGE_STUDENTS
+TEACHER,Show my course list,VIEW_MY_CLASSES
+ADMIN,List all teachers,MANAGE_TEACHERS
+STUDENT,Show my academic performance,VIEW_RESULTS
+STUDENT,Show assignment details,VIEW_ASSIGNMENTS
+STUDENT,Tell me university policies,UNIVERSITY_FAQ
+ADMIN,Show registered accounts,MANAGE_USERS
+TEACHER,I want to review submissions,VIEW_SUBMISSIONS
+STUDENT,How do I get academic information?,UNIVERSITY_FAQ
+TEACHER,Display submitted homework,VIEW_SUBMISSIONS
+ADMIN,Show all registered users,MANAGE_USERS
+ADMIN,How many teachers are registered?,MANAGE_TEACHERS
+STUDENT,Show my attendance,CHECK_ATTENDANCE
+STUDENT,Open my course details,VIEW_COURSES
+ADMIN,How can I use the system?,SYSTEM_HELP
+TEACHER,Show my classes,VIEW_MY_CLASSES
+STUDENT,Do I have any new assignments?,VIEW_ASSIGNMENTS
+ADMIN,Show the teacher list,MANAGE_TEACHERS
+ADMIN,I need help with administration,SYSTEM_HELP
+TEACHER,Open the attendance register,MANAGE_ATTENDANCE
+STUDENT,Tell me about university facilities,UNIVERSITY_FAQ
+ADMIN,Show registered teachers,MANAGE_TEACHERS
+ADMIN,I want to view all users,MANAGE_USERS
+TEACHER,Tell me about my classes,VIEW_MY_CLASSES
+STUDENT,Show my exam timetable,VIEW_EXAMS
+TEACHER,Show my students' results,VIEW_CLASS_RESULTS
+TEACHER,Show my class timetable,VIEW_MY_CLASSES
+TEACHER,Which courses are assigned to me?,VIEW_MY_CLASSES
+STUDENT,What is my attendance percentage?,CHECK_ATTENDANCE
+STUDENT,List my pending assignments,VIEW_ASSIGNMENTS
+STUDENT,What are my examination marks?,VIEW_RESULTS
+ADMIN,Display the user list,MANAGE_USERS
+TEACHER,I want to mark attendance,MANAGE_ATTENDANCE
+ADMIN,Display system analytics,VIEW_ANALYTICS
+ADMIN,Manage university courses,MANAGE_COURSES
+TEACHER,Show submitted assignments,VIEW_SUBMISSIONS
+STUDENT,Show my class attendance,CHECK_ATTENDANCE
+ADMIN,Show administrative reports,VIEW_ANALYTICS
+TEACHER,List student grades,VIEW_CLASS_RESULTS
+ADMIN,Explain the admin dashboard,SYSTEM_HELP
+ADMIN,Update student records,MANAGE_STUDENTS
+STUDENT,List my registered subjects,VIEW_COURSES
+ADMIN,How do I manage university records?,SYSTEM_HELP
+STUDENT,I want to see my grades,VIEW_RESULTS
+TEACHER,How can I assign homework?,CREATE_ASSIGNMENT
+ADMIN,List registered students,MANAGE_STUDENTS
+TEACHER,Create homework for students,CREATE_ASSIGNMENT
+ADMIN,I want to see all instructors,MANAGE_TEACHERS
+STUDENT,Display examination dates,VIEW_EXAMS
+ADMIN,Display student information,MANAGE_STUDENTS
+TEACHER,How many students submitted work?,VIEW_SUBMISSIONS
+TEACHER,Display student marks,VIEW_CLASS_RESULTS
+TEACHER,I want to check my class students,VIEW_MY_STUDENTS
+STUDENT,Tell me my attendance status,CHECK_ATTENDANCE
+ADMIN,Give me an LMS summary,VIEW_ANALYTICS
+STUDENT,What is my examination date?,VIEW_EXAMS
+TEACHER,How can I mark students present?,MANAGE_ATTENDANCE
+TEACHER,Show my enrolled students,VIEW_MY_STUDENTS
+ADMIN,Update teacher details,MANAGE_TEACHERS
+STUDENT,What assignments do I have?,VIEW_ASSIGNMENTS
+STUDENT,Display my enrolled courses,VIEW_COURSES
+STUDENT,Tell me about my next test,VIEW_EXAMS
+TEACHER,Check examination results,VIEW_CLASS_RESULTS
+STUDENT,Tell me about my courses,VIEW_COURSES
+STUDENT,How many classes have I attended?,CHECK_ATTENDANCE
+TEACHER,Take attendance of my class,MANAGE_ATTENDANCE
+ADMIN,List system users,MANAGE_USERS
+TEACHER,Show pending assignment reviews,VIEW_SUBMISSIONS
+STUDENT,Show my assignments,VIEW_ASSIGNMENTS
+TEACHER,View class performance,VIEW_CLASS_RESULTS
+ADMIN,Display course list,MANAGE_COURSES
+STUDENT,Show my courses,VIEW_COURSES
+ADMIN,I want to manage subjects,MANAGE_COURSES
+TEACHER,Show my students,VIEW_MY_STUDENTS
+TEACHER,What subjects am I teaching?,VIEW_MY_CLASSES
+STUDENT,How many marks did I get?,VIEW_RESULTS
+ADMIN,Manage user accounts,MANAGE_USERS
+STUDENT,What exams are scheduled?,VIEW_EXAMS
+STUDENT,Show my results,VIEW_RESULTS
+ADMIN,Create a university course,MANAGE_COURSES
+ADMIN,Open course management,MANAGE_COURSES
+STUDENT,I want to check my exam timetable,VIEW_EXAMS
+STUDENT,List my upcoming exams,VIEW_EXAMS
+ADMIN,Manage teacher accounts,MANAGE_TEACHERS
+TEACHER,Add a new assignment,CREATE_ASSIGNMENT
+TEACHER,View my students,VIEW_MY_STUDENTS
+TEACHER,Publish a new assignment,CREATE_ASSIGNMENT
+STUDENT,What is my attendance record?,CHECK_ATTENDANCE
+TEACHER,Manage class attendance,MANAGE_ATTENDANCE
+TEACHER,I need to add coursework,CREATE_ASSIGNMENT
+ADMIN,Check user registrations,MANAGE_USERS
+ADMIN,Explain system management,SYSTEM_HELP
+ADMIN,Show system performance statistics,VIEW_ANALYTICS
+STUDENT,Tell me my exam result,VIEW_RESULTS
+TEACHER,Which assignments are submitted?,VIEW_SUBMISSIONS
+ADMIN,Show course details,MANAGE_COURSES
+ADMIN,Generate university statistics,VIEW_ANALYTICS
+TEACHER,Which classes do I teach?,VIEW_MY_CLASSES
+TEACHER,Display my student list,VIEW_MY_STUDENTS
+STUDENT,Check my attendance record,CHECK_ATTENDANCE
+STUDENT,Display my semester result,VIEW_RESULTS
+ADMIN,Update course information,MANAGE_COURSES
+ADMIN,Add a new teacher,MANAGE_TEACHERS
+TEACHER,List my assigned courses,VIEW_MY_CLASSES
+ADMIN,Help me use the dashboard,SYSTEM_HELP
+TEACHER,View examination performance,VIEW_CLASS_RESULTS
+ADMIN,How many users are registered?,MANAGE_USERS
+TEACHER,Show attendance management,MANAGE_ATTENDANCE
+STUDENT,Where can I find university information?,UNIVERSITY_FAQ
+STUDENT,I want to see my subjects,VIEW_COURSES
+ADMIN,How many students are enrolled?,VIEW_ANALYTICS
+STUDENT,Which classes do I have?,VIEW_COURSES
+ADMIN,I want to view reports,VIEW_ANALYTICS
+STUDENT,Show my marks,VIEW_RESULTS
+STUDENT,Display my attendance details,CHECK_ATTENDANCE
+TEACHER,I want to create an assignment,CREATE_ASSIGNMENT
+TEACHER,Give me the student list,VIEW_MY_STUDENTS
+STUDENT,How many classes did I miss?,CHECK_ATTENDANCE
+STUDENT,Can I check my course list?,VIEW_COURSES
+TEACHER,Show my class results,VIEW_CLASS_RESULTS
+TEACHER,Who submitted their assignments?,VIEW_SUBMISSIONS
+TEACHER,Give my students an assignment,CREATE_ASSIGNMENT
+ADMIN,I want to manage student registrations,MANAGE_STUDENTS
+ADMIN,Show total registered users,VIEW_ANALYTICS
+TEACHER,I want to post an assignment,CREATE_ASSIGNMENT
+STUDENT,What subjects am I studying?,VIEW_COURSES
+STUDENT,When is my assignment due?,VIEW_ASSIGNMENTS
+STUDENT,Give me general university information,UNIVERSITY_FAQ
+ADMIN,Manage student accounts,MANAGE_STUDENTS
+ADMIN,Add a new course,MANAGE_COURSES
+STUDENT,Tell me about my coursework,VIEW_ASSIGNMENTS
+TEACHER,How many students do I teach?,VIEW_MY_STUDENTS
+ADMIN,Show university statistics,VIEW_ANALYTICS
+ADMIN,How many courses are available?,MANAGE_COURSES
+ADMIN,Show all students,MANAGE_STUDENTS
+ADMIN,Display enrollment statistics,VIEW_ANALYTICS
+TEACHER,Display my teaching schedule,VIEW_MY_CLASSES
+STUDENT,What are the campus timings?,UNIVERSITY_FAQ
+TEACHER,I need to record today's attendance,MANAGE_ATTENDANCE
+STUDENT,What are the university rules?,UNIVERSITY_FAQ
+ADMIN,Give me admin instructions,SYSTEM_HELP
+STUDENT,I have a university question,UNIVERSITY_FAQ
+STUDENT,What is my GPA?,VIEW_RESULTS
+TEACHER,Create an assignment for my course,CREATE_ASSIGNMENT
+STUDENT,Show my exam schedule,VIEW_EXAMS
+STUDENT,Where is the student help desk?,UNIVERSITY_FAQ
+ADMIN,What can I do as an admin?,SYSTEM_HELP
+ADMIN,Open user management,MANAGE_USERS
+STUDENT,Am I short on attendance?,CHECK_ATTENDANCE
+ADMIN,Show the student list,MANAGE_STUDENTS
+ADMIN,How do I manage the LMS?,SYSTEM_HELP
+STUDENT,What courses am I enrolled in?,VIEW_COURSES
+STUDENT,How can I contact the university?,UNIVERSITY_FAQ
+ADMIN,Open teacher management,MANAGE_TEACHERS
+ADMIN,Show all courses,MANAGE_COURSES
+ADMIN,Register a new student,MANAGE_STUDENTS
+TEACHER,Update attendance records,MANAGE_ATTENDANCE
+TEACHER,View assignment submissions,VIEW_SUBMISSIONS
+TEACHER,I want to check exam marks,VIEW_CLASS_RESULTS
+TEACHER,Prepare a new class assignment,CREATE_ASSIGNMENT
+TEACHER,Who is enrolled in my course?,VIEW_MY_STUDENTS
+ADMIN,List all users,MANAGE_USERS
+ADMIN,What are the admin features?,SYSTEM_HELP
+STUDENT,When is my next exam?,VIEW_EXAMS
+TEACHER,List students in my class,VIEW_MY_STUDENTS
+TEACHER,Mark students absent,MANAGE_ATTENDANCE
+STUDENT,I want to check my homework,VIEW_ASSIGNMENTS
+TEACHER,List assignment submissions,VIEW_SUBMISSIONS
+TEACHER,Record student attendance,MANAGE_ATTENDANCE

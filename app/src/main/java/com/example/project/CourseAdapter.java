@@ -3,10 +3,15 @@ package com.example.project;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
@@ -32,6 +37,19 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
         holder.tvInstructor.setText("Instructor: " + course.getInstructor());
         holder.tvSchedule.setText("Schedule: " + course.getSchedule());
         holder.tvDesc.setText(course.getDescription());
+
+        holder.btnEnroll.setOnClickListener(v -> {
+            holder.btnEnroll.setText("Enrolled ✓");
+            holder.btnEnroll.setEnabled(false);
+
+            FirebaseAuth auth = FirebaseAuth.getInstance();
+            if (auth.getCurrentUser() != null) {
+                FirebaseFirestore db = FirebaseFirestore.getInstance();
+                db.collection("users").document(auth.getCurrentUser().getUid())
+                        .collection("enrolled_courses").document(course.getId()).set(course);
+            }
+            Toast.makeText(v.getContext(), "Successfully Enrolled in " + course.getName(), Toast.LENGTH_SHORT).show();
+        });
     }
 
     @Override
@@ -41,6 +59,7 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
 
     static class CourseViewHolder extends RecyclerView.ViewHolder {
         TextView tvCode, tvName, tvInstructor, tvSchedule, tvDesc;
+        Button btnEnroll;
 
         public CourseViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -49,6 +68,7 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
             tvInstructor = itemView.findViewById(R.id.tvCourseInstructor);
             tvSchedule = itemView.findViewById(R.id.tvCourseSchedule);
             tvDesc = itemView.findViewById(R.id.tvCourseDesc);
+            btnEnroll = itemView.findViewById(R.id.btnEnrollCourse);
         }
     }
 }

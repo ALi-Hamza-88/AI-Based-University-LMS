@@ -3,7 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="56dp"
+    android:paddingBottom="16dp"
     android:background="@color/bg_main">
 
     <TextView
@@ -21,7 +24,7 @@
         android:text="Frequently Asked Questions &amp; Policies"
         android:textSize="14sp"
         android:textColor="@color/text_secondary"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="16dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewFaq"

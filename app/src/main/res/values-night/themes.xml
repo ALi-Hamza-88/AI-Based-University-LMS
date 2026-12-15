@@ -6,5 +6,9 @@
         <item name="android:windowBackground">#0F172A</item>
         <item name="android:textColorPrimary">#F8FAFC</item>
         <item name="android:textColorSecondary">#94A3B8</item>
+
+        <!-- Status Bar Styling -->
+        <item name="android:statusBarColor">#0F172A</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

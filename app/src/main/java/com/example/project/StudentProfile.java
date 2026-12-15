@@ -6,25 +6,18 @@ public class StudentProfile {
     private String email;
     private String studentId;
     private String department;
-    private String role; // Student, Teacher, Admin
+    private String semester;
+    private String role;
 
     public StudentProfile() {}
 
-    public StudentProfile(String uid, String name, String email, String studentId, String department) {
+    public StudentProfile(String uid, String name, String email, String studentId, String department, String semester, String role) {
         this.uid = uid;
         this.name = name;
         this.email = email;
         this.studentId = studentId;
         this.department = department;
-        this.role = "Student";
-    }
-
-    public StudentProfile(String uid, String name, String email, String studentId, String department, String role) {
-        this.uid = uid;
-        this.name = name;
-        this.email = email;
-        this.studentId = studentId;
-        this.department = department;
+        this.semester = semester != null ? semester : "Semester 5";
         this.role = role != null ? role : "Student";
     }
 
@@ -42,6 +35,9 @@ public class StudentProfile {
 
     public String getDepartment() { return department; }
     public void setDepartment(String department) { this.department = department; }
+
+    public String getSemester() { return semester != null ? semester : "Semester 5"; }
+    public void setSemester(String semester) { this.semester = semester; }
 
     public String getRole() { return role != null ? role : "Student"; }
     public void setRole(String role) { this.role = role; }
