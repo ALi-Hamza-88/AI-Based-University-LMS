@@ -29,13 +29,15 @@ public class DashboardActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        if (mAuth.getCurrentUser() == null) {
+        SharedPreferences prefs = getSharedPreferences("app_settings", MODE_PRIVATE);
+        boolean isLoggedIn = prefs.getBoolean("is_logged_in", false);
+
+        if (mAuth.getCurrentUser() == null && !isLoggedIn) {
             startActivity(new Intent(DashboardActivity.this, WelcomeActivity.class));
             finish();
             return;
         }
 
-        SharedPreferences prefs = getSharedPreferences("app_settings", MODE_PRIVATE);
         userRole = prefs.getString("user_role", "Student");
 
         tvWelcome = findViewById(R.id.tvWelcome);

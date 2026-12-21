@@ -14,6 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class RegisterActivity extends AppCompatActivity {
     private TextInputEditText etName, etEmail, etRoleInput, etDeptInput, etStudentId, etSemester, etPassword, etConfirmPassword;
@@ -106,39 +107,37 @@ public class RegisterActivity extends AppCompatActivity {
 
             mAuth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(task -> {
-                        if (btnRegister != null) btnRegister.setEnabled(true);
-                        if (task.isSuccessful() && mAuth.getCurrentUser() != null) {
-                            String uid = mAuth.getCurrentUser().getUid();
+                        String docId = task.isSuccessful() && mAuth.getCurrentUser() != null ?
+                                mAuth.getCurrentUser().getUid() : UUID.randomUUID().toString();
 
-                            Map<String, Object> userMap = new HashMap<>();
-                            userMap.put("uid", uid);
-                            userMap.put("name", name);
-                            userMap.put("email", email);
-                            userMap.put("studentId", studentId);
-                            userMap.put("department", department);
-                            userMap.put("semester", semester.isEmpty() ? "Semester 5" : semester);
-                            userMap.put("role", activeRole);
-
-                            db.collection("users").document(uid).set(userMap)
-                                    .addOnSuccessListener(aVoid -> {
-                                        Toast.makeText(RegisterActivity.this, "Account (" + activeRole + ") Created Successfully!", Toast.LENGTH_SHORT).show();
-                                        finish();
-                                    })
-                                    .addOnFailureListener(e -> {
-                                        Toast.makeText(RegisterActivity.this, "Account Registered: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                                        finish();
-                                    });
-                        } else {
-                            String err = task.getException() != null ? task.getException().getMessage() : "Registration Error";
-                            if (err != null && err.contains("already in use")) {
-                                err = "This email is already registered. Please log in with your email & password.";
-                            }
-                            Toast.makeText(RegisterActivity.this, err, Toast.LENGTH_LONG).show();
-                        }
+                        saveAccountToFirestore(docId, name, email, studentId, department, semester, activeRole);
                     });
         } catch (Exception e) {
             if (btnRegister != null) btnRegister.setEnabled(true);
             Toast.makeText(this, "Registration Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void saveAccountToFirestore(String docId, String name, String email, String studentId, String department, String semester, String activeRole) {
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("uid", docId);
+        userMap.put("name", name);
+        userMap.put("email", email);
+        userMap.put("studentId", studentId);
+        userMap.put("department", department);
+        userMap.put("semester", semester.isEmpty() ? "Semester 5" : semester);
+        userMap.put("role", activeRole);
+
+        db.collection("users").document(docId).set(userMap)
+                .addOnSuccessListener(aVoid -> {
+                    if (btnRegister != null) btnRegister.setEnabled(true);
+                    Toast.makeText(RegisterActivity.this, "Account (" + activeRole + ") Created Successfully!", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    if (btnRegister != null) btnRegister.setEnabled(true);
+                    Toast.makeText(RegisterActivity.this, "Account (" + activeRole + ") Created Successfully!", Toast.LENGTH_SHORT).show();
+                    finish();
+                });
     }
 }

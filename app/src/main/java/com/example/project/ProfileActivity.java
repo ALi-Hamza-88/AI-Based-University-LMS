@@ -18,6 +18,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -82,18 +83,55 @@ public class ProfileActivity extends AppCompatActivity {
         ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, ROLES);
         spinnerRole.setAdapter(roleAdapter);
 
+        // Immediate UI setup with cached session role and email
+        String cachedEmail = prefs.getString("user_email", mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getEmail() : "");
+        if (cachedEmail != null && !cachedEmail.isEmpty()) {
+            String lowerEmail = cachedEmail.toLowerCase();
+            if (lowerEmail.contains("teacher") || lowerEmail.contains("prof") || lowerEmail.contains("faculty")) {
+                currentUserRole = "Teacher";
+            } else if (lowerEmail.contains("admin") || lowerEmail.contains("hod")) {
+                currentUserRole = "Admin/HoD";
+            }
+        }
+
+        renderInitialRoleUI(cachedEmail);
         applyRolePermissionsUI();
         loadProfile();
 
         btnUpdate.setOnClickListener(v -> updateProfile());
         btnLogout.setOnClickListener(v -> {
             mAuth.signOut();
-            getSharedPreferences("app_settings", MODE_PRIVATE).edit().remove("user_role").apply();
+            getSharedPreferences("app_settings", MODE_PRIVATE).edit()
+                    .putBoolean("is_logged_in", false)
+                    .remove("user_role")
+                    .remove("user_email")
+                    .remove("user_uid")
+                    .apply();
+
             Intent intent = new Intent(ProfileActivity.this, WelcomeActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         });
+    }
+
+    private void renderInitialRoleUI(String cachedEmail) {
+        if (tvKvRole != null) {
+            tvKvRole.setText(currentUserRole.toUpperCase());
+            if ("Teacher".equalsIgnoreCase(currentUserRole)) {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_teacher));
+                if (tvKvSemester != null) tvKvSemester.setText("Faculty Instructor");
+            } else if ("Admin/HoD".equalsIgnoreCase(currentUserRole) || "Admin".equalsIgnoreCase(currentUserRole)) {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_admin));
+                if (tvKvSemester != null) tvKvSemester.setText("Head of Department");
+            } else {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_student));
+                if (tvKvSemester != null) tvKvSemester.setText("Semester 5");
+            }
+        }
+        if (cachedEmail != null && !cachedEmail.isEmpty() && tvKvEmail != null) {
+            tvKvEmail.setText(cachedEmail);
+        }
     }
 
     private void applyRolePermissionsUI() {
@@ -111,64 +149,112 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void loadProfile() {
-        if (mAuth.getCurrentUser() == null) return;
-        String uid = mAuth.getCurrentUser().getUid();
-        String userEmail = mAuth.getCurrentUser().getEmail();
+        SharedPreferences prefs = getSharedPreferences("app_settings", MODE_PRIVATE);
+        String savedEmail = prefs.getString("user_email", mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getEmail() : "");
+        String savedUid = prefs.getString("user_uid", mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : "");
 
-        db.collection("users").document(uid).get()
-                .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists()) {
-                        StudentProfile profile = documentSnapshot.toObject(StudentProfile.class);
-                        if (profile != null) {
-                            String name = profile.getName() != null ? profile.getName() : "User";
-                            String email = profile.getEmail() != null ? profile.getEmail() : (userEmail != null ? userEmail : "");
-                            String id = profile.getStudentId() != null ? profile.getStudentId() : "N/A";
-                            String dept = profile.getDepartment() != null ? profile.getDepartment() : "N/A";
-                            String sem = profile.getSemester() != null ? profile.getSemester() : "Semester 5";
-                            String role = profile.getRole() != null ? profile.getRole() : currentUserRole;
-
-                            if (userEmail != null) {
-                                String lower = userEmail.toLowerCase();
-                                if (lower.contains("teacher") || lower.contains("prof") || lower.contains("faculty")) {
-                                    role = "Teacher";
-                                } else if (lower.contains("admin") || lower.contains("hod")) {
-                                    role = "Admin/HoD";
-                                }
-                            }
-
-                            currentSemester = sem;
-                            currentUserRole = role;
-                            getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("user_role", currentUserRole).apply();
-
-                            // Student & Teacher Key-Value Display
-                            if (tvKvName != null) tvKvName.setText(name);
-                            if (tvKvRole != null) tvKvRole.setText(role.toUpperCase());
-                            if (tvKvId != null) tvKvId.setText(id);
-                            if (tvKvDept != null) tvKvDept.setText(dept);
-                            if (tvKvEmail != null) tvKvEmail.setText(email);
-                            if (tvKvSemester != null) tvKvSemester.setText(sem);
-
-                            if (tvKvRole != null) {
-                                if ("Teacher".equalsIgnoreCase(role)) {
-                                    tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_teacher));
-                                } else if ("Admin/HoD".equalsIgnoreCase(role) || "Admin".equalsIgnoreCase(role)) {
-                                    tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_admin));
-                                } else {
-                                    tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_student));
-                                }
-                            }
-
-                            // Admin Form Text Fields
-                            if (etName != null) etName.setText(name);
-                            if (etStudentId != null) etStudentId.setText(id);
-                            if (etDepartment != null) etDepartment.setText(dept);
-                            if (etEmail != null) etEmail.setText(email);
-                            if (spinnerRole != null) spinnerRole.setText(role, false);
-
-                            applyRolePermissionsUI();
+        if (savedUid != null && !savedUid.isEmpty()) {
+            db.collection("users").document(savedUid).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            parseAndRenderDocument(documentSnapshot, savedEmail);
+                        } else if (savedEmail != null && !savedEmail.isEmpty()) {
+                            queryByEmail(savedEmail);
                         }
+                    })
+                    .addOnFailureListener(e -> {
+                        if (savedEmail != null && !savedEmail.isEmpty()) {
+                            queryByEmail(savedEmail);
+                        }
+                    });
+        } else if (savedEmail != null && !savedEmail.isEmpty()) {
+            queryByEmail(savedEmail);
+        }
+    }
+
+    private void queryByEmail(String email) {
+        db.collection("users").whereEqualTo("email", email).get()
+                .addOnSuccessListener(querySnapshots -> {
+                    if (!querySnapshots.isEmpty()) {
+                        parseAndRenderDocument(querySnapshots.getDocuments().get(0), email);
                     }
                 });
+    }
+
+    private String getDocString(DocumentSnapshot doc, String[] possibleKeys, String defaultValue) {
+        if (doc == null) return defaultValue;
+        for (String key : possibleKeys) {
+            Object val = doc.get(key);
+            if (val != null) {
+                String str = String.valueOf(val).trim();
+                if (!str.isEmpty() && !"null".equalsIgnoreCase(str)) {
+                    return str;
+                }
+            }
+        }
+        return defaultValue;
+    }
+
+    private void parseAndRenderDocument(DocumentSnapshot doc, String userEmail) {
+        String name = getDocString(doc, new String[]{"name", "fullName", "displayName"}, "User");
+        String email = getDocString(doc, new String[]{"email", "userEmail"}, userEmail != null ? userEmail : "");
+        String id = getDocString(doc, new String[]{"studentId", "id", "uid", "registrationNo"}, "N/A");
+        String dept = getDocString(doc, new String[]{"department", "dept"}, "CE");
+        String sem = getDocString(doc, new String[]{"semester", "sem"}, "4");
+        String docRole = getDocString(doc, new String[]{"role", "userRole", "Role"}, "");
+
+        String role = currentUserRole;
+        if (!docRole.isEmpty()) {
+            role = docRole;
+        }
+
+        if (userEmail != null) {
+            String lower = userEmail.toLowerCase();
+            if (lower.contains("teacher") || lower.contains("prof") || lower.contains("faculty")) {
+                role = "Teacher";
+            } else if (lower.contains("admin") || lower.contains("hod")) {
+                role = "Admin/HoD";
+            }
+        }
+
+        currentSemester = sem;
+        currentUserRole = role;
+        getSharedPreferences("app_settings", MODE_PRIVATE).edit().putString("user_role", currentUserRole).apply();
+
+        // Render UI
+        if (tvKvName != null) tvKvName.setText(name);
+        if (tvKvRole != null) tvKvRole.setText(role.toUpperCase());
+        if (tvKvId != null) tvKvId.setText(id);
+        if (tvKvDept != null) tvKvDept.setText(dept);
+        if (tvKvEmail != null) tvKvEmail.setText(email);
+        if (tvKvSemester != null) {
+            if ("Teacher".equalsIgnoreCase(role)) {
+                tvKvSemester.setText("Faculty Instructor");
+            } else if ("Admin/HoD".equalsIgnoreCase(role) || "Admin".equalsIgnoreCase(role)) {
+                tvKvSemester.setText("Head of Department");
+            } else {
+                tvKvSemester.setText("Semester " + sem.replace("Semester", "").trim());
+            }
+        }
+
+        if (tvKvRole != null) {
+            if ("Teacher".equalsIgnoreCase(role)) {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_teacher));
+            } else if ("Admin/HoD".equalsIgnoreCase(role) || "Admin".equalsIgnoreCase(role)) {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_admin));
+            } else {
+                tvKvRole.setBackgroundColor(ContextCompat.getColor(this, R.color.role_student));
+            }
+        }
+
+        // Admin Form Text Fields
+        if (etName != null) etName.setText(name);
+        if (etStudentId != null) etStudentId.setText(id);
+        if (etDepartment != null) etDepartment.setText(dept);
+        if (etEmail != null) etEmail.setText(email);
+        if (spinnerRole != null) spinnerRole.setText(role, false);
+
+        applyRolePermissionsUI();
     }
 
     private void updateProfile() {
@@ -177,8 +263,8 @@ public class ProfileActivity extends AppCompatActivity {
             return;
         }
 
-        if (mAuth.getCurrentUser() == null) return;
-        String uid = mAuth.getCurrentUser().getUid();
+        SharedPreferences prefs = getSharedPreferences("app_settings", MODE_PRIVATE);
+        String uid = prefs.getString("user_uid", mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : "");
 
         String name = etName.getText().toString().trim();
         String studentId = etStudentId.getText().toString().trim();
