@@ -11,10 +11,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class TimetableAdapter extends RecyclerView.Adapter<TimetableAdapter.ViewHolder> {
+    public interface OnTimetableClickListener {
+        void onTimetableClick(TimetableEntry entry);
+    }
+
     private List<TimetableEntry> list;
+    private OnTimetableClickListener listener;
 
     public TimetableAdapter(List<TimetableEntry> list) {
         this.list = list;
+    }
+
+    public TimetableAdapter(List<TimetableEntry> list, OnTimetableClickListener listener) {
+        this.list = list;
+        this.listener = listener;
     }
 
     @NonNull
@@ -32,6 +42,12 @@ public class TimetableAdapter extends RecyclerView.Adapter<TimetableAdapter.View
         holder.tvTime.setText("Time: " + item.getTime());
         holder.tvCourse.setText(item.getCourseName());
         holder.tvRoomInstructor.setText("Room: " + item.getRoom() + " | Instructor: " + item.getInstructor());
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onTimetableClick(item);
+            }
+        });
     }
 
     @Override

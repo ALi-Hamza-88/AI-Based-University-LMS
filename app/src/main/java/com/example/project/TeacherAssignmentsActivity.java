@@ -1,5 +1,6 @@
 package com.example.project;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -38,14 +39,37 @@ public class TeacherAssignmentsActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         assignmentList = new ArrayList<>();
         adapter = new AssignmentAdapter(assignmentList, assignment -> {
-            Toast.makeText(TeacherAssignmentsActivity.this, "Assignment: " + assignment.getTitle(), Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(TeacherAssignmentsActivity.this, TeacherSubmissionsActivity.class));
         });
         recyclerView.setAdapter(adapter);
 
         db = FirebaseFirestore.getInstance();
+
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
+
+        View navHome = findViewById(R.id.navHome);
+        if (navHome != null) navHome.setOnClickListener(v -> {
+            Intent intent = new Intent(this, DashboardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+        });
+
+        View navCourses = findViewById(R.id.navCourses);
+        if (navCourses != null) navCourses.setOnClickListener(v -> startActivity(new Intent(this, CoursesActivity.class)));
+
+        View navChat = findViewById(R.id.navChat);
+        if (navChat != null) navChat.setOnClickListener(v -> startActivity(new Intent(this, ChatActivity.class)));
+
+        View navAlerts = findViewById(R.id.navAlerts);
+        if (navAlerts != null) navAlerts.setOnClickListener(v -> startActivity(new Intent(this, NotificationsActivity.class)));
+
+        View navProfile = findViewById(R.id.navProfile);
+        if (navProfile != null) navProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+
         loadAssignments();
 
-        btnCreate.setOnClickListener(v -> showCreateAssignmentDialog());
+        if (btnCreate != null) btnCreate.setOnClickListener(v -> showCreateAssignmentDialog());
     }
 
     private void loadAssignments() {
@@ -63,7 +87,6 @@ public class TeacherAssignmentsActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error loading assignments", Toast.LENGTH_SHORT).show();
                     addSampleAssignments();
                 });
     }
@@ -78,7 +101,6 @@ public class TeacherAssignmentsActivity extends AppCompatActivity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Create New Assignment");
 
-        LinearLayoutManager layoutManager;
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_create_assignment, null);
         builder.setView(dialogView);
 

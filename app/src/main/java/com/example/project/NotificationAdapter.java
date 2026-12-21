@@ -11,10 +11,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapter.ViewHolder> {
+    public interface OnNotificationClickListener {
+        void onNotificationClick(NotificationItem item);
+    }
+
     private List<NotificationItem> list;
+    private OnNotificationClickListener listener;
 
     public NotificationAdapter(List<NotificationItem> list) {
         this.list = list;
+    }
+
+    public NotificationAdapter(List<NotificationItem> list, OnNotificationClickListener listener) {
+        this.list = list;
+        this.listener = listener;
     }
 
     @NonNull
@@ -31,6 +41,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
         holder.tvMessage.setText(item.getMessage());
         holder.tvDate.setText(item.getDate());
         holder.tvType.setText(item.getType() != null ? item.getType().toUpperCase() : "ALERT");
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onNotificationClick(item);
+            }
+        });
     }
 
     @Override

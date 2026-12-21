@@ -1,3 +1,11 @@
+import java.util.Properties
+
+// Reads AI_API_KEY from local.properties (that file is not committed to git)
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
@@ -14,6 +22,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        buildConfigField("String", "AI_API_KEY", "\"${localProps.getProperty("AI_API_KEY", "")}\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -25,6 +35,9 @@ android {
                 "proguard-rules.pro"
             )
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

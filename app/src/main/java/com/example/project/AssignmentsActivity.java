@@ -2,6 +2,7 @@ package com.example.project;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,6 +29,7 @@ public class AssignmentsActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerViewAssignments);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         assignmentList = new ArrayList<>();
+
         adapter = new AssignmentAdapter(assignmentList, assignment -> {
             Intent intent = new Intent(AssignmentsActivity.this, AssignmentDetailActivity.class);
             intent.putExtra("assignment_id", assignment.getId());
@@ -40,6 +42,29 @@ public class AssignmentsActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         db = FirebaseFirestore.getInstance();
+
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
+
+        View navHome = findViewById(R.id.navHome);
+        if (navHome != null) navHome.setOnClickListener(v -> {
+            Intent intent = new Intent(this, DashboardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+        });
+
+        View navCourses = findViewById(R.id.navCourses);
+        if (navCourses != null) navCourses.setOnClickListener(v -> startActivity(new Intent(this, CoursesActivity.class)));
+
+        View navChat = findViewById(R.id.navChat);
+        if (navChat != null) navChat.setOnClickListener(v -> startActivity(new Intent(this, ChatActivity.class)));
+
+        View navAlerts = findViewById(R.id.navAlerts);
+        if (navAlerts != null) navAlerts.setOnClickListener(v -> startActivity(new Intent(this, NotificationsActivity.class)));
+
+        View navProfile = findViewById(R.id.navProfile);
+        if (navProfile != null) navProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+
         loadAssignments();
     }
 
@@ -58,7 +83,6 @@ public class AssignmentsActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error loading assignments", Toast.LENGTH_SHORT).show();
                     addSampleAssignments();
                 });
     }

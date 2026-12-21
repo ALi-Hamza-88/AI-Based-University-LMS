@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Primary Brand Palette in Dark Mode -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_dark">#0F172A</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="secondary">#60A5FA</color>
+    <color name="secondary_light">#93C5FD</color>
+    <color name="accent">#38BDF8</color>
+
+    <!-- Surface & Backgrounds for Dark Mode -->
+    <color name="bg_main">#0F172A</color>
+    <color name="card_surface">#1E293B</color>
+    <color name="card_stroke">#334155</color>
+
+    <!-- Text Colors in Dark Mode -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_hint">#64748B</color>
+
+    <!-- Chat Bubbles in Dark Mode -->
+    <color name="chat_user_bg">#2563EB</color>
+    <color name="chat_user_text">#FFFFFF</color>
+    <color name="chat_ai_bg">#334155</color>
+    <color name="chat_ai_text">#F8FAFC</color>
+
+    <!-- Status Accents -->
+    <color name="status_pending">#F59E0B</color>
+    <color name="status_success">#10B981</color>
+    <color name="status_info">#3B82F6</color>
+    <color name="status_error">#EF4444</color>
+
+    <!-- Role Badges -->
+    <color name="role_student">#2563EB</color>
+    <color name="role_teacher">#10B981</color>
+    <color name="role_admin">#8B5CF6</color>
+</resources>

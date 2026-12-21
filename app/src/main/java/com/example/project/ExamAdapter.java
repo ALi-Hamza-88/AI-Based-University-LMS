@@ -11,10 +11,24 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ViewHolder> {
+    public interface OnExamClickListener {
+        void onExamClick(Exam exam);
+    }
+
     private List<Exam> list;
+    private OnExamClickListener listener;
 
     public ExamAdapter(List<Exam> list) {
         this.list = list;
+    }
+
+    public ExamAdapter(List<Exam> list, OnExamClickListener listener) {
+        this.list = list;
+        this.listener = listener;
+    }
+
+    public void setOnExamClickListener(OnExamClickListener listener) {
+        this.listener = listener;
     }
 
     @NonNull
@@ -32,6 +46,12 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ViewHolder> {
         holder.tvDate.setText("Date: " + item.getDate());
         holder.tvTime.setText("Time: " + item.getTime());
         holder.tvLocation.setText("Location: " + item.getLocation());
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onExamClick(item);
+            }
+        });
     }
 
     @Override

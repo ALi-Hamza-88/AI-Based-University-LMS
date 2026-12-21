@@ -3,6 +3,7 @@ package com.example.project;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,16 +15,27 @@ import java.util.List;
 import java.util.Locale;
 
 public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapter.ViewHolder> {
-    private List<Conversation> list;
-    private OnItemClickListener listener;
-
     public interface OnItemClickListener {
         void onItemClick(Conversation conversation);
     }
 
+    public interface OnDeleteClickListener {
+        void onDeleteClick(Conversation conversation);
+    }
+
+    private List<Conversation> list;
+    private OnItemClickListener itemClickListener;
+    private OnDeleteClickListener deleteClickListener;
+
     public ConversationAdapter(List<Conversation> list, OnItemClickListener listener) {
         this.list = list;
-        this.listener = listener;
+        this.itemClickListener = listener;
+    }
+
+    public ConversationAdapter(List<Conversation> list, OnItemClickListener itemClickListener, OnDeleteClickListener deleteClickListener) {
+        this.list = list;
+        this.itemClickListener = itemClickListener;
+        this.deleteClickListener = deleteClickListener;
     }
 
     @NonNull
@@ -41,7 +53,11 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
         holder.tvDate.setText(sdf.format(new Date(item.getTimestamp())));
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onItemClick(item);
+            if (itemClickListener != null) itemClickListener.onItemClick(item);
+        });
+
+        holder.btnDelete.setOnClickListener(v -> {
+            if (deleteClickListener != null) deleteClickListener.onDeleteClick(item);
         });
     }
 
@@ -52,11 +68,13 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle, tvDate;
+        Button btnDelete;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             tvTitle = itemView.findViewById(R.id.tvConversationTitle);
             tvDate = itemView.findViewById(R.id.tvConversationDate);
+            btnDelete = itemView.findViewById(R.id.btnDeleteConversation);
         }
     }
 }

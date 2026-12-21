@@ -1,5 +1,6 @@
 package com.example.project;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -41,9 +42,32 @@ public class TeacherAttendanceActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         db = FirebaseFirestore.getInstance();
+
+        View btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> finish());
+
+        View navHome = findViewById(R.id.navHome);
+        if (navHome != null) navHome.setOnClickListener(v -> {
+            Intent intent = new Intent(this, DashboardActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+        });
+
+        View navCourses = findViewById(R.id.navCourses);
+        if (navCourses != null) navCourses.setOnClickListener(v -> startActivity(new Intent(this, CoursesActivity.class)));
+
+        View navChat = findViewById(R.id.navChat);
+        if (navChat != null) navChat.setOnClickListener(v -> startActivity(new Intent(this, ChatActivity.class)));
+
+        View navAlerts = findViewById(R.id.navAlerts);
+        if (navAlerts != null) navAlerts.setOnClickListener(v -> startActivity(new Intent(this, NotificationsActivity.class)));
+
+        View navProfile = findViewById(R.id.navProfile);
+        if (navProfile != null) navProfile.setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
+
         loadAttendance();
 
-        btnMark.setOnClickListener(v -> showMarkAttendanceDialog(null));
+        if (btnMark != null) btnMark.setOnClickListener(v -> showMarkAttendanceDialog(null));
     }
 
     private void loadAttendance() {
@@ -61,7 +85,6 @@ public class TeacherAttendanceActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error loading attendance", Toast.LENGTH_SHORT).show();
                     addSampleAttendance();
                 });
     }

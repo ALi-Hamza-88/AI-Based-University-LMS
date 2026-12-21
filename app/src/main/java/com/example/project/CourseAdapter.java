@@ -16,10 +16,27 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.List;
 
 public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseViewHolder> {
-    private List<Course> courseList;
+    public interface OnCourseClickListener {
+        void onCourseClick(Course course);
+    }
 
-    public CourseAdapter(List<Course> courseList) {
+    private List<Course> courseList;
+    private String userRole = "Student";
+    private OnCourseClickListener listener;
+
+    public CourseAdapter(List<Course> courseList, String userRole) {
         this.courseList = courseList;
+        this.userRole = userRole != null ? userRole : "Student";
+    }
+
+    public CourseAdapter(List<Course> courseList, String userRole, OnCourseClickListener listener) {
+        this.courseList = courseList;
+        this.userRole = userRole != null ? userRole : "Student";
+        this.listener = listener;
+    }
+
+    public void setUserRole(String userRole) {
+        this.userRole = userRole != null ? userRole : "Student";
     }
 
     @NonNull
@@ -38,17 +55,29 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
         holder.tvSchedule.setText("Schedule: " + course.getSchedule());
         holder.tvDesc.setText(course.getDescription());
 
-        holder.btnEnroll.setOnClickListener(v -> {
-            holder.btnEnroll.setText("Enrolled ✓");
-            holder.btnEnroll.setEnabled(false);
+        // Students see Enroll button; Admins and Teachers manage/view courses without Enroll button
+        if ("Student".equalsIgnoreCase(userRole)) {
+            holder.btnEnroll.setVisibility(View.VISIBLE);
+            holder.btnEnroll.setOnClickListener(v -> {
+                holder.btnEnroll.setText("Enrolled ✓");
+                holder.btnEnroll.setEnabled(false);
 
-            FirebaseAuth auth = FirebaseAuth.getInstance();
-            if (auth.getCurrentUser() != null) {
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
-                db.collection("users").document(auth.getCurrentUser().getUid())
-                        .collection("enrolled_courses").document(course.getId()).set(course);
+                FirebaseAuth auth = FirebaseAuth.getInstance();
+                if (auth.getCurrentUser() != null) {
+                    FirebaseFirestore db = FirebaseFirestore.getInstance();
+                    db.collection("users").document(auth.getCurrentUser().getUid())
+                            .collection("enrolled_courses").document(course.getId()).set(course);
+                }
+                Toast.makeText(v.getContext(), "Successfully Enrolled in " + course.getName(), Toast.LENGTH_SHORT).show();
+            });
+        } else {
+            holder.btnEnroll.setVisibility(View.GONE);
+        }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onCourseClick(course);
             }
-            Toast.makeText(v.getContext(), "Successfully Enrolled in " + course.getName(), Toast.LENGTH_SHORT).show();
         });
     }
 

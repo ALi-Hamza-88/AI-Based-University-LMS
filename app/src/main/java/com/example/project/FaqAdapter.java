@@ -11,10 +11,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class FaqAdapter extends RecyclerView.Adapter<FaqAdapter.ViewHolder> {
+    public interface OnFaqClickListener {
+        void onFaqClick(Faq faq);
+    }
+
     private List<Faq> list;
+    private OnFaqClickListener listener;
 
     public FaqAdapter(List<Faq> list) {
         this.list = list;
+    }
+
+    public FaqAdapter(List<Faq> list, OnFaqClickListener listener) {
+        this.list = list;
+        this.listener = listener;
     }
 
     @NonNull
@@ -30,6 +40,12 @@ public class FaqAdapter extends RecyclerView.Adapter<FaqAdapter.ViewHolder> {
         holder.tvCategory.setText(item.getCategory());
         holder.tvQuestion.setText(item.getQuestion());
         holder.tvAnswer.setText(item.getAnswer());
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onFaqClick(item);
+            }
+        });
     }
 
     @Override

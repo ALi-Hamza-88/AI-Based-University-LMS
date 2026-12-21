@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class WelcomeActivity extends AppCompatActivity {
-    private Button btnLogin, btnRegister;
+    private Button btnLogin;
     private FirebaseAuth mAuth;
 
     @Override
@@ -26,9 +26,6 @@ public class WelcomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_welcome);
 
         btnLogin = findViewById(R.id.btnWelcomeLogin);
-        btnRegister = findViewById(R.id.btnWelcomeRegister);
-
         btnLogin.setOnClickListener(v -> startActivity(new Intent(WelcomeActivity.this, LoginActivity.class)));
-        btnRegister.setOnClickListener(v -> startActivity(new Intent(WelcomeActivity.this, RegisterActivity.class)));
     }
 }

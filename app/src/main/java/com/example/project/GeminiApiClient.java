@@ -6,10 +6,13 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
@@ -20,234 +23,159 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
+/**
+ * Chat client for an OpenAI-compatible endpoint (OpenRouter).
+ * Sends: one system message + the recent conversation, so replies stay in context.
+ *
+ * The API key is NOT in the source. Put  AI_API_KEY=...  in local.properties
+ * (see build.gradle.kts). For a production app, move this call to a backend
+ * (e.g. Cloud Function) because any key inside an APK can be extracted.
+ */
 public class GeminiApiClient {
-    private static final String DEFAULT_OPENROUTER_KEY = "";
 
-    private static final String[] OPENROUTER_FREE_MODELS = new String[]{
-            "google/gemma-2-9b-it:free",
-            "qwen/qwen-2.5-7b-instruct:free",
+    private static final String ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+
+    /** Tried in order; the next one is used if a model is unavailable / rate-limited. */
+    private static final String[] MODELS = new String[]{
             "meta-llama/llama-3.3-70b-instruct:free",
-            "mistralai/mistral-7b-instruct:free",
-            "google/gemini-2.5-flash-lite"
+            "google/gemini-2.5-flash-lite",
+            "qwen/qwen-2.5-72b-instruct:free",
+            "google/gemma-2-9b-it:free"
     };
 
-    private static final String[] GOOGLE_MODELS = new String[]{
-            "gemini-1.5-flash",
-            "gemini-flash-latest"
-    };
+    private static final int MAX_TOKENS = 1024;
+    private static final double TEMPERATURE = 0.6;
 
-    private static String apiKey = "";
+    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build();
+
+    private static String apiKeyOverride = null;
 
     public interface GeminiCallback {
         void onSuccess(String responseText);
         void onError(String error);
     }
 
+    /** One turn of the conversation. role is "user" or "assistant". */
+    public static class Turn {
+        public final String role;
+        public final String content;
+
+        public Turn(String role, String content) {
+            this.role = role;
+            this.content = content;
+        }
+    }
+
+    /** Optional: set a key at runtime (e.g. from a settings screen). */
     public static void setApiKey(String key) {
-        if (key != null && !key.trim().isEmpty() && !key.trim().equals("YOUR_GEMINI_API_KEY")) {
-            apiKey = key.trim();
-        } else {
-            apiKey = DEFAULT_OPENROUTER_KEY;
-        }
+        apiKeyOverride = (key == null || key.trim().isEmpty()) ? null : key.trim();
     }
 
-    public static void generateResponse(String prompt, GeminiCallback callback) {
-        String activeKey = (apiKey == null || apiKey.trim().isEmpty() || apiKey.equals("YOUR_GEMINI_API_KEY")) 
-                ? DEFAULT_OPENROUTER_KEY 
-                : apiKey.trim();
-
-        if (activeKey.startsWith("sk-or-v1")) {
-            generateOpenRouterResponse(prompt, activeKey, 0, callback);
-        } else {
-            attemptGenerateGoogle(prompt, activeKey, 0, 0, callback);
-        }
+    private static String activeKey() {
+        if (apiKeyOverride != null) return apiKeyOverride;
+        return BuildConfig.AI_API_KEY;
     }
 
-    private static void generateOpenRouterResponse(String prompt, String keyToUse, int modelIndex, GeminiCallback callback) {
-        if (modelIndex >= OPENROUTER_FREE_MODELS.length) {
-            new Handler(Looper.getMainLooper()).post(() -> callback.onError("Could not complete request with current AI models. Please check your network or try again."));
+    /** Main entry point: system prompt + conversation history. */
+    public static void chat(String systemPrompt, List<Turn> history, GeminiCallback callback) {
+        String key = activeKey();
+        if (key == null || key.trim().isEmpty()) {
+            postError(callback, "AI key is not configured. Add AI_API_KEY to local.properties and rebuild.");
             return;
         }
-
-        String targetModel = OPENROUTER_FREE_MODELS[modelIndex];
-
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(true)
-                .build();
-
-        JsonObject userMsg = new JsonObject();
-        userMsg.addProperty("role", "user");
-        userMsg.addProperty("content", prompt);
 
         JsonArray messages = new JsonArray();
-        messages.add(userMsg);
+        JsonObject sys = new JsonObject();
+        sys.addProperty("role", "system");
+        sys.addProperty("content", systemPrompt);
+        messages.add(sys);
+        for (Turn t : history) {
+            JsonObject m = new JsonObject();
+            m.addProperty("role", t.role);
+            m.addProperty("content", t.content);
+            messages.add(m);
+        }
+        attempt(messages, key.trim(), 0, callback);
+    }
 
-        JsonObject bodyObj = new JsonObject();
-        bodyObj.addProperty("model", targetModel);
-        bodyObj.add("messages", messages);
-        bodyObj.addProperty("max_tokens", 400);
+    /** Backwards-compatible single-prompt call. */
+    public static void generateResponse(String prompt, GeminiCallback callback) {
+        chat("You are a helpful university assistant.",
+                Collections.singletonList(new Turn("user", prompt)), callback);
+    }
 
-        RequestBody body = RequestBody.create(
-                bodyObj.toString(),
-                MediaType.parse("application/json; charset=utf-8")
-        );
+    private static void attempt(JsonArray messages, String key, int modelIndex, GeminiCallback callback) {
+        if (modelIndex >= MODELS.length) {
+            postError(callback, "The AI service is busy or unavailable right now. Please try again in a moment.");
+            return;
+        }
+
+        JsonObject body = new JsonObject();
+        body.addProperty("model", MODELS[modelIndex]);
+        body.add("messages", messages);
+        body.addProperty("max_tokens", MAX_TOKENS);
+        body.addProperty("temperature", TEMPERATURE);
 
         Request request = new Request.Builder()
-                .url("https://openrouter.ai/api/v1/chat/completions")
+                .url(ENDPOINT)
+                .addHeader("Authorization", "Bearer " + key)
                 .addHeader("Content-Type", "application/json")
-                .addHeader("Authorization", "Bearer " + keyToUse)
-                .addHeader("HTTP-Referer", "https://example.com")
                 .addHeader("X-Title", "AI-LMS Assistant")
-                .post(body)
+                .post(RequestBody.create(body.toString(), JSON))
                 .build();
 
-        client.newCall(request).enqueue(new Callback() {
+        CLIENT.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                if (modelIndex + 1 < OPENROUTER_FREE_MODELS.length) {
-                    generateOpenRouterResponse(prompt, keyToUse, modelIndex + 1, callback);
-                } else {
-                    new Handler(Looper.getMainLooper()).post(() -> callback.onError("Network Error: " + e.getMessage()));
-                }
+                attempt(messages, key, modelIndex + 1, callback);
             }
 
             @Override
-            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                Handler handler = new Handler(Looper.getMainLooper());
-                if (!response.isSuccessful()) {
-                    if (modelIndex + 1 < OPENROUTER_FREE_MODELS.length) {
-                        generateOpenRouterResponse(prompt, keyToUse, modelIndex + 1, callback);
+            public void onResponse(@NonNull Call call, @NonNull Response response) {
+                try (Response r = response) {
+                    String raw = r.body() != null ? r.body().string() : "";
+
+                    if (r.code() == 401) {
+                        postError(callback, "The AI key was rejected (401). Check AI_API_KEY.");
                         return;
                     }
-                    String err = response.body() != null ? response.body().string() : "Unknown error";
-                    handler.post(() -> callback.onError("Error (" + response.code() + "): " + err));
-                    return;
-                }
+                    if (!r.isSuccessful()) {
+                        attempt(messages, key, modelIndex + 1, callback);
+                        return;
+                    }
 
-                try {
-                    String jsonStr = response.body().string();
-                    JsonObject jsonObject = JsonParser.parseString(jsonStr).getAsJsonObject();
-                    JsonArray choices = jsonObject.getAsJsonArray("choices");
-                    if (choices != null && !choices.isEmpty()) {
-                        JsonObject choice = choices.get(0).getAsJsonObject();
-                        JsonObject message = choice.getAsJsonObject("message");
-                        if (message != null && message.has("content")) {
-                            String text = message.get("content").getAsString();
-                            handler.post(() -> callback.onSuccess(text));
-                            return;
-                        }
+                    String text = extractText(raw);
+                    if (text == null || text.trim().isEmpty()) {
+                        attempt(messages, key, modelIndex + 1, callback);
+                        return;
                     }
-                    if (modelIndex + 1 < OPENROUTER_FREE_MODELS.length) {
-                        generateOpenRouterResponse(prompt, keyToUse, modelIndex + 1, callback);
-                    } else {
-                        handler.post(() -> callback.onError("No response choices found in AI output."));
-                    }
+                    String finalText = text.trim();
+                    new Handler(Looper.getMainLooper()).post(() -> callback.onSuccess(finalText));
                 } catch (Exception e) {
-                    if (modelIndex + 1 < OPENROUTER_FREE_MODELS.length) {
-                        generateOpenRouterResponse(prompt, keyToUse, modelIndex + 1, callback);
-                    } else {
-                        handler.post(() -> callback.onError("Parsing error: " + e.getMessage()));
-                    }
+                    attempt(messages, key, modelIndex + 1, callback);
                 }
             }
         });
     }
 
-    private static void attemptGenerateGoogle(String prompt, String keyToUse, int modelIndex, int retryCount, GeminiCallback callback) {
-        if (modelIndex >= GOOGLE_MODELS.length) {
-            generateOpenRouterResponse(prompt, DEFAULT_OPENROUTER_KEY, 0, callback);
-            return;
-        }
+    private static String extractText(String raw) {
+        JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
+        JsonArray choices = root.getAsJsonArray("choices");
+        if (choices == null || choices.size() == 0) return null;
+        JsonObject message = choices.get(0).getAsJsonObject().getAsJsonObject("message");
+        if (message == null) return null;
+        JsonElement content = message.get("content");
+        if (content == null || content.isJsonNull()) return null;
+        return content.getAsString();
+    }
 
-        String modelName = GOOGLE_MODELS[modelIndex];
-        String url;
-        if (keyToUse.startsWith("AIzaSy")) {
-            url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + keyToUse;
-        } else {
-            url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent";
-        }
-
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(true)
-                .build();
-
-        JsonObject contentObj = new JsonObject();
-        JsonArray partsArray = new JsonArray();
-        JsonObject partObj = new JsonObject();
-        partObj.addProperty("text", prompt);
-        partsArray.add(partObj);
-        contentObj.add("parts", partsArray);
-
-        JsonArray contentsArray = new JsonArray();
-        contentsArray.add(contentObj);
-
-        JsonObject bodyObj = new JsonObject();
-        bodyObj.add("contents", contentsArray);
-
-        JsonObject genConfig = new JsonObject();
-        genConfig.addProperty("temperature", 0.7);
-        genConfig.addProperty("maxOutputTokens", 300);
-        bodyObj.add("generationConfig", genConfig);
-
-        RequestBody body = RequestBody.create(
-                bodyObj.toString(),
-                MediaType.parse("application/json; charset=utf-8")
-        );
-
-        Request request = new Request.Builder()
-                .url(url)
-                .addHeader("Content-Type", "application/json")
-                .addHeader("X-goog-api-key", keyToUse)
-                .post(body)
-                .build();
-
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(@NonNull Call call, @NonNull IOException e) {
-                if (retryCount < 1) {
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> attemptGenerateGoogle(prompt, keyToUse, modelIndex, retryCount + 1, callback), 500);
-                } else {
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> attemptGenerateGoogle(prompt, keyToUse, modelIndex + 1, 0, callback), 500);
-                }
-            }
-
-            @Override
-            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                Handler handler = new Handler(Looper.getMainLooper());
-
-                if ((response.code() == 404 || response.code() == 503 || response.code() == 429 || response.code() == 403) && modelIndex + 1 < GOOGLE_MODELS.length) {
-                    attemptGenerateGoogle(prompt, keyToUse, modelIndex + 1, 0, callback);
-                    return;
-                } else if (!response.isSuccessful()) {
-                    generateOpenRouterResponse(prompt, DEFAULT_OPENROUTER_KEY, 0, callback);
-                    return;
-                }
-
-                try {
-                    String jsonStr = response.body().string();
-                    JsonObject jsonObject = JsonParser.parseString(jsonStr).getAsJsonObject();
-                    JsonArray candidates = jsonObject.getAsJsonArray("candidates");
-                    if (candidates != null && candidates.size() > 0) {
-                        JsonObject candidate = candidates.get(0).getAsJsonObject();
-                        JsonObject content = candidate.getAsJsonObject("content");
-                        JsonArray parts = content.getAsJsonArray("parts");
-                        if (parts != null && parts.size() > 0) {
-                            String text = parts.get(0).getAsJsonObject().get("text").getAsString();
-                            handler.post(() -> callback.onSuccess(text));
-                            return;
-                        }
-                    }
-                    generateOpenRouterResponse(prompt, DEFAULT_OPENROUTER_KEY, 0, callback);
-                } catch (Exception e) {
-                    generateOpenRouterResponse(prompt, DEFAULT_OPENROUTER_KEY, 0, callback);
-                }
-            }
-        });
+    private static void postError(GeminiCallback callback, String msg) {
+        new Handler(Looper.getMainLooper()).post(() -> callback.onError(msg));
     }
 }
